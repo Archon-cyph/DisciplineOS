@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="description" content="DisciplineOS — A strict daily routine enforcer. No excuses." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DisciplineOS" />
+
+  <title>DisciplineOS — Daily Enforcer</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<!-- ── Geometric SVG Ornament ─────────────────────────────── -->
+<svg class="geo-ornament" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="200,10 390,110 390,290 200,390 10,290 10,110" stroke="#c8a96e" stroke-width="1"/>
+  <polygon points="200,40 360,120 360,280 200,360 40,280 40,120" stroke="#c8a96e" stroke-width="0.5"/>
+  <polygon points="200,70 330,130 330,270 200,330 70,270 70,130" stroke="#c8a96e" stroke-width="0.5"/>
+  <line x1="200" y1="10" x2="200" y2="390" stroke="#c8a96e" stroke-width="0.3"/>
+  <line x1="10" y1="200" x2="390" y2="200" stroke="#c8a96e" stroke-width="0.3"/>
+  <circle cx="200" cy="200" r="60" stroke="#c8a96e" stroke-width="0.5"/>
+  <circle cx="200" cy="200" r="120" stroke="#c8a96e" stroke-width="0.3"/>
+  <circle cx="200" cy="200" r="4" fill="#c8a96e"/>
+</svg>
+
+<!-- ── App Shell ───────────────────────────────────────────── -->
+<div id="app">
+
+  <!-- Header -->
+  <header>
+    <div class="header-ornament">◆ ◆ ◆ DISCIPLINE SYSTEM ACTIVE ◆ ◆ ◆</div>
+    <h1>DisciplineOS<span>Daily Enforcer v1.0</span></h1>
+  </header>
+
+  <!-- Live Clock -->
+  <div class="live-time" id="live-time">Loading time...</div>
+
+  <!-- Streak Bar -->
+  <div class="streak-bar">
+    <div>
+      <div class="streak-count">🔥 <strong id="streak-current">0</strong></div>
+      <div class="streak-label">DAY STREAK</div>
+    </div>
+    <div style="text-align:center">
+      <div class="streak-count" style="font-size:12px;color:var(--gold-dim)">BEST: <strong id="streak-best">0</strong></div>
+    </div>
+    <div>
+      <div class="missed-count" id="missed-today-bar-wrap">⚠️ <span id="missed-today-bar">0</span> missed today</div>
+    </div>
+  </div>
+
+  <!-- Install Banner -->
+  <div class="install-banner" id="install-banner">
+    <div class="install-text">📲 Install DisciplineOS for offline access & home screen.</div>
+    <button class="btn-install" onclick="installApp()">INSTALL</button>
+  </div>
+
+  <!-- Nav Tabs -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="now" role="tab" aria-selected="true">NOW</button>
+    <button class="nav-tab" data-tab="schedule" role="tab" aria-selected="false">SCHEDULE</button>
+    <button class="nav-tab" data-tab="stats" role="tab" aria-selected="false">STATS</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- ── NOW PANEL ─────────────────────────────────────── -->
+    <section id="panel-now" class="tab-panel active" role="tabpanel">
+
+      <!-- Notification Permission Request -->
+      <div class="perm-card" id="perm-banner">
+        <div class="perm-icon">🔔</div>
+        <div class="perm-text">
+          Enable notifications so DisciplineOS can alert you when tasks begin
+          — even when the app is in the background.
+        </div>
+        <button class="btn-perm" onclick="askPermission()">ENABLE NOTIFICATIONS</button>
+      </div>
+
+      <!-- Warning Banner -->
+      <div class="warning-banner" id="warn-banner">
+        <div class="warning-title">⚠ DISCIPLINE FAILURE DETECTED</div>
+        <div class="warning-text">You have missed <strong id="warn-count">0</strong> tasks today. Consistent failure compounds. Get back on track — now.</div>
+      </div>
+
+      <!-- Current Task (rendered by JS) -->
+      <div id="now-panel"></div>
+
+      <!-- Next Task Preview -->
+      <div id="next-preview"></div>
+
+    </section>
+
+    <!-- ── SCHEDULE PANEL ─────────────────────────────────── -->
+    <section id="panel-schedule" class="tab-panel" role="tabpanel">
+      <div class="schedule-header">
+        <div class="schedule-title">Today's Routine</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-edit-all" onclick="addNewTask()">+ ADD</button>
+          <button class="btn-edit-all" onclick="resetToDefault()">↺ RESET</button>
+        </div>
+      </div>
+      <div id="schedule-list"></div>
+    </section>
+
+    <!-- ── STATS PANEL ────────────────────────────────────── -->
+    <section id="panel-stats" class="tab-panel" role="tabpanel">
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number text-gold" id="stat-streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat-best">0</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat-today">0</div>
+          <div class="stat-label">Done Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat-missed-today">0</div>
+          <div class="stat-label">Missed Today</div>
+        </div>
+      </div>
+
+      <!-- 28-Day Streak Calendar -->
+      <div class="section-heading">28-Day Activity</div>
+      <div class="streak-calendar" id="streak-calendar"></div>
+      <div style="display:flex;gap:12px;margin-bottom:20px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-secondary)">
+        <span><span style="color:var(--emerald-lit)">■</span> Complete</span>
+        <span><span style="color:var(--gold-dim)">■</span> Partial</span>
+        <span><span style="color:var(--crimson-lit)">■</span> Missed</span>
+        <span><span style="color:var(--text-dim)">■</span> No data</span>
+      </div>
+
+      <!-- Missed Task Log -->
+      <div class="section-heading">Missed Task Log</div>
+      <ul class="missed-list" id="missed-log-list">
+        <li class="empty-state">No missed tasks recorded. Keep it that way.</li>
+      </ul>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>DisciplineOS · No Excuses · No Shortcuts · Every Day</footer>
+
+</div><!-- /#app -->
+
+<!-- ── Alarm Overlay ────────────────────────────────────────── -->
+<div class="alarm-overlay" id="alarm-overlay" role="alertdialog" aria-modal="true" aria-label="Task Alarm">
+  <div class="alarm-icon">⏰</div>
+  <div class="alarm-title" id="alarm-task-title">Task Starting</div>
+  <div class="alarm-subtitle" id="alarm-task-time">— TIME TO BEGIN —</div>
+  <p style="color:var(--text-secondary);font-size:14px;margin-bottom:30px;font-style:italic;max-width:280px;line-height:1.6;">
+    Your schedule demands action. Every second you delay is a debt you pay later.
+  </p>
+  <button class="btn-alarm-dismiss" onclick="dismissAlarm()">I AM AWAKE — LET'S GO</button>
+</div>
+
+<!-- ── Edit Task Modal ──────────────────────────────────────── -->
+<div class="modal-overlay" id="edit-modal" role="dialog" aria-modal="true" aria-label="Edit Task">
+  <div class="modal">
+    <div class="modal-title">◆ EDIT TASK</div>
+
+    <div style="display:grid;grid-template-columns:1fr 60px;gap:10px">
+      <div class="form-group">
+        <label class="form-label" for="edit-title">Title</label>
+        <input class="form-input" id="edit-title" type="text" placeholder="Task name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="edit-icon">Icon</label>
+        <input class="form-input" id="edit-icon" type="text" placeholder="🎯" style="text-align:center;font-size:20px" />
+      </div>
+    </div>
+
+    <div class="form-group time-row">
+      <div>
+        <label class="form-label" for="edit-start">Start Time</label>
+        <input class="form-input" id="edit-start" type="time" />
+      </div>
+      <div>
+        <label class="form-label" for="edit-end">End Time</label>
+        <input class="form-input" id="edit-end" type="time" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="edit-cat">Category</label>
+      <select class="form-select" id="edit-cat">
+        <option value="prayer">🕌 Prayer</option>
+        <option value="workout">💪 Workout</option>
+        <option value="study">📚 Study</option>
+        <option value="work">💼 Work</option>
+        <option value="rest">😴 Rest</option>
+        <option value="meal">🍽️ Meal</option>
+        <option value="plan">📋 Planning</option>
+        <option value="sleep">🛌 Sleep</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="edit-desc">Description</label>
+      <textarea class="form-textarea" id="edit-desc" placeholder="What exactly will you do?"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-delete" onclick="deleteTask()">Delete</button>
+      <button class="btn-save" onclick="saveEditModal()">SAVE TASK</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
